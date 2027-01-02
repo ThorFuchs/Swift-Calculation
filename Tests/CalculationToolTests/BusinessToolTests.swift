@@ -22,3 +22,20 @@ import Testing
         _ = try BusinessToolRequest.ratios(.init(revision: "case@1", period: "p", items: [], currency: "EUR")).requirements()
     }
 }
+
+@Test func simulationNeedsEveryCellAndItsWork() throws {
+    func cell(_ row: String) -> InputReference { .init(ref: "case@1", column: "x", row: row) }
+    let request = BusinessToolRequest.monteCarlo(.init([.init("x", unit: "EUR", .uniform(low: cell("low"), high: cell("high")))],
+                                                       terms: [.init(["x"])], unit: "EUR", trials: 2000, seed: 1))
+    #expect(Set(BusinessTool.allCases.map(\.rawValue)).count == 14)
+    func denied(_ code: String, _ allowed: Set<BusinessTool>, _ access: ToolPolicy) {
+        expectFailure(.authorization, code) { _ = try request.authorize(.init(allowed: allowed, access: access)) }
+    }
+    let both: Set = [cell("low"), cell("high")]
+    denied("toolDenied", Set(BusinessTool.allCases).subtracting([.monteCarlo]), .init(tools: [], readable: both))
+    denied("inputDenied", [.monteCarlo], .init(tools: [], readable: [cell("low")]))
+    denied("workLimit", [.monteCarlo], .init(tools: [], readable: both, maxOperations: 2000))
+    let prepared = try request.authorize(.init(allowed: [.monteCarlo], access: .init(tools: [], readable: both)))
+    let snapshot = CalculationSnapshot(columns: ["case@1": ["x": .init(unit: "EUR", rows: [.init("low", decimal: "1"), .init("high", decimal: "3")])]])
+    #expect(try prepared.evaluate(snapshot)["expected"]?.value == "2.00")
+}

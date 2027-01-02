@@ -34,11 +34,15 @@ reaches −26 EUR.
 bash Verification/Operating/check.sh
 ```
 
-## Concentration, forecasts, statement ratios and loans
+## Business, finance and simulation
 
 Four [business analyses](Documentation/Business.md) cover market shares with HHI
 and Gini, simple forecasts with holdout errors, ratios with a DuPont breakdown
-and loan schedules. They have their own allowlist in `CalculationTool`.
+and loan schedules. Nine [finance analyses](Documentation/Finance.md) add
+depreciation, price elasticity, price indices, customer value, modified return,
+order quantity, bonds, cost of capital and company value. A seeded
+[Monte Carlo simulation](Documentation/Simulation.md) shows the range of an
+outcome. All of them share one allowlist in `CalculationTool`.
 
 ```sh
 bash Verification/Business/check.sh
