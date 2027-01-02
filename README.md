@@ -34,6 +34,16 @@ reaches −26 EUR.
 bash Verification/Operating/check.sh
 ```
 
+## Concentration, forecasts, statement ratios and loans
+
+Four [business analyses](Documentation/Business.md) cover market shares with HHI
+and Gini, simple forecasts with holdout errors, ratios with a DuPont breakdown
+and loan schedules. They have their own allowlist in `CalculationTool`.
+
+```sh
+bash Verification/Business/check.sh
+```
+
 ## Evaluate original JSON bytes
 
 ```swift
