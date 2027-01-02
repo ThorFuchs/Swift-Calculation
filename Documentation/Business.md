@@ -1,6 +1,7 @@
 # Concentration, forecasts, statement ratios and loans
 
-Four typed analyses for common questions in a business case. They follow the
+Four typed analyses for common questions in a business case. More are in
+[Finance.md](Finance.md) and [Simulation.md](Simulation.md). They follow the
 [plan and report contract](AgentDeveloperKit.md) of the other analyses: inspect
 `requirements()`, authorize the references, then call `evaluate(snapshot)`.
 Arithmetic is rational. Only the display is rounded, half to even, except where
@@ -14,7 +15,7 @@ a method books money as described below.
 | [`Loan`](#loan) | What does a loan cost, and how much is left at the end of the term? |
 
 [BusinessToolRequest](../Sources/CalculationTool/BusinessTool.swift) puts all
-four behind a separate allowlist. A grant for a v1 or operating tool does not
+of them behind a separate allowlist. A grant for a v1 or operating tool does not
 open them. Requests are typed. There is no JSON envelope yet.
 
 ```swift
@@ -134,8 +135,9 @@ bash Verification/Business/check.sh
 ```
 
 The [client](../Verification/Business/Sources/Business/main.swift) authorizes and
-runs 45 synthetic cases in debug and release.
-[check.py](../Verification/Business/check.py) recomputes all 2,117 results from
+runs 109 synthetic cases in debug and release.
+[check.py](../Verification/Business/check.py) recomputes all 3,606 results from
 the definitions with Python's standard library, by a different formula where one
-exists. Formulas come from standard textbook definitions. No third-party source
+exists. Sampled values are compared to a relative 1e-9, all others to the last
+digit. Formulas come from standard textbook definitions. No third-party source
 code was used.

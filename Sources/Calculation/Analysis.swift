@@ -130,6 +130,23 @@ final class AnalysisRun {
         if captureBridge { bridgeResults.append(BridgeMetric(metric, number: amount.number)) }
     }
 
+    /// A sampled value. It depends on every cell and is never marked exact.
+    func emitSimulated(_ id: String, _ value: Double, _ unit: String, undefined: UndefinedMetric? = nil, notes: [String: String] = [:]) throws {
+        results.append(Metric(id: id, method: plan.method, value: try undefined == nil ? decimal(value, scale: plan.scale) : nil, undefined: undefined,
+                              unit: unit, scale: plan.scale, precision: undefined == nil ? .rounded : nil, inputs: keys, cells: keys.count,
+                              operations: steps, assumptions: notes.merging(["basis": "simulated"]) { a, _ in a }))
+    }
+
+    /// Fixed-point text, half to even. Refuses values beyond 18 digits instead of printing noise.
+    func decimal(_ value: Double, scale: Int) throws -> String {
+        let scaled = (value * Double((0..<scale).reduce(1) { power, _ in power * 10 })).rounded(.toNearestOrEven)
+        guard scaled.isFinite, abs(scaled) < 1e18 else { throw CalculationError.numericLimit }
+        let whole = Int64(scaled), digits = String(whole.magnitude)
+        guard scale > 0 else { return String(whole) }
+        let text = String(repeating: "0", count: max(0, scale + 1 - digits.count)) + digits
+        return (whole < 0 ? "-" : "") + text.dropLast(scale) + "." + text.suffix(scale)
+    }
+
     func growth(_ id: String, _ current: Amount, _ base: Amount) throws {
         let delta = try current - base
         if base.number.isZero || base.number.isNegative {

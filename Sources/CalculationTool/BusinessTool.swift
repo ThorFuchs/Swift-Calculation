@@ -3,6 +3,8 @@ import Calculation
 /// A third allowlist beside ToolName and OperatingTool. Existing switches and grants stay unchanged.
 public enum BusinessTool: String, Sendable, CaseIterable, Encodable {
     case concentration, forecast, ratios, loan
+    case depreciation, elasticity, priceIndex, customerValue, modifiedReturn, orderQuantity
+    case bond, capitalCost, companyValue, monteCarlo
 }
 
 public struct BusinessPolicy: Sendable {
@@ -22,6 +24,16 @@ public enum BusinessToolRequest: Sendable {
     case forecast(Forecast)
     case ratios(StatementRatios)
     case loan(Loan)
+    case depreciation(Depreciation)
+    case elasticity(PriceElasticity)
+    case priceIndex(PriceIndex)
+    case customerValue(CustomerValue)
+    case modifiedReturn(ModifiedReturn)
+    case orderQuantity(OrderQuantity)
+    case bond(Bond)
+    case capitalCost(CapitalCost)
+    case companyValue(CompanyValue)
+    case monteCarlo(MonteCarlo)
 
     public var name: BusinessTool {
         switch self {
@@ -29,6 +41,16 @@ public enum BusinessToolRequest: Sendable {
         case .forecast: .forecast
         case .ratios: .ratios
         case .loan: .loan
+        case .depreciation: .depreciation
+        case .elasticity: .elasticity
+        case .priceIndex: .priceIndex
+        case .customerValue: .customerValue
+        case .modifiedReturn: .modifiedReturn
+        case .orderQuantity: .orderQuantity
+        case .bond: .bond
+        case .capitalCost: .capitalCost
+        case .companyValue: .companyValue
+        case .monteCarlo: .monteCarlo
         }
     }
 
@@ -39,6 +61,16 @@ public enum BusinessToolRequest: Sendable {
             case .forecast(let x): try x.requirements()
             case .ratios(let x): try x.requirements()
             case .loan(let x): try x.requirements()
+            case .depreciation(let x): try x.requirements()
+            case .elasticity(let x): try x.requirements()
+            case .priceIndex(let x): try x.requirements()
+            case .customerValue(let x): try x.requirements()
+            case .modifiedReturn(let x): try x.requirements()
+            case .orderQuantity(let x): try x.requirements()
+            case .bond(let x): try x.requirements()
+            case .capitalCost(let x): try x.requirements()
+            case .companyValue(let x): try x.requirements()
+            case .monteCarlo(let x): try x.requirements()
             }
         }
     }
@@ -70,6 +102,16 @@ public struct PreparedBusinessTool: Sendable {
             case .forecast(let x): try x.evaluate(snapshot)
             case .ratios(let x): try x.evaluate(snapshot)
             case .loan(let x): try x.evaluate(snapshot)
+            case .depreciation(let x): try x.evaluate(snapshot)
+            case .elasticity(let x): try x.evaluate(snapshot)
+            case .priceIndex(let x): try x.evaluate(snapshot)
+            case .customerValue(let x): try x.evaluate(snapshot)
+            case .modifiedReturn(let x): try x.evaluate(snapshot)
+            case .orderQuantity(let x): try x.evaluate(snapshot)
+            case .bond(let x): try x.evaluate(snapshot)
+            case .capitalCost(let x): try x.evaluate(snapshot)
+            case .companyValue(let x): try x.evaluate(snapshot)
+            case .monteCarlo(let x): try x.evaluate(snapshot)
             }
         }
     }
