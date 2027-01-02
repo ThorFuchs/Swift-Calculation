@@ -257,3 +257,22 @@ private func counts(_ successes: [String?], _ eligible: [String?]) -> OperatingT
         }
     }
 }
+
+@Test func onlyRatesMayLeaveAGapBetweenPeriods() throws {
+    let survey = OperatingPeriod("trial@1", scope: "trial", start: 20110509, days: 1)
+    let later = OperatingPeriod("trial@2", scope: "trial", start: 20220515, days: 1)
+    let rates = OperatingMethod.rateMix(oldMeaning: "share", newMeaning: "share")
+    let plan = try OperatingStudy(rates, old: survey, new: later, currency: "EUR").requirements()
+    #expect(plan.old == survey && plan.new == later)
+    for method in [OperatingMethod.profit, .cashFlow(.reported), .workingCapital(.reported, purchases: false)] {
+        #expect(throws: AnalysisError.incompatibleBasis) {
+            try OperatingStudy(method, old: survey, new: later, currency: "EUR").requirements()
+        }
+    }
+    let overlapping = OperatingPeriod("trial@2", scope: "trial", start: 20110509, days: 1)
+    for next in [overlapping, .init("trial@2", scope: "trial", start: 20100101, days: 1)] {
+        #expect(throws: AnalysisError.incompatibleBasis) {
+            try OperatingStudy(rates, old: survey, new: next, currency: "EUR").requirements()
+        }
+    }
+}

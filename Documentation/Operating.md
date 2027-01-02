@@ -3,7 +3,8 @@
 Use `OperatingStudy(.profit, old: old, new: new, currency: "EUR")`.
 Call `requirements()` before resolving data and `evaluate(snapshot)` with
 the two pinned revisions. A period names its scope, revision, Gregorian
-start (YYYYMMDD) and length (1–366 days). Periods are contiguous, have
+start (YYYYMMDD) and length (1–366 days). Periods are contiguous, except that
+[rate studies](#weighted-conversion) allow a gap. They have
 distinct revisions and share scope. The host verifies those declarations
 against its data catalog. Currency is a three-letter uppercase code.
 
@@ -156,6 +157,9 @@ is the change in its eligible share times its old rate. Within is the new
 share times its rate change. Each share here is a fraction of one.
 The intermediate rate uses new shares at old rates. Each step and the
 total change reconcile in percentage points.
+
+The newer period may start any time after the older one ends, for example two
+reference dates of a survey as periods of one day. Overlaps still fail.
 
 The visits example moves from 26% through 74% to 64%. Both groups lose
 10 pp. The shift in composition adds 48 pp. Reversal requires a strict

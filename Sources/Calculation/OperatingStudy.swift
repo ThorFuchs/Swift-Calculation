@@ -122,7 +122,11 @@ public struct OperatingStudy: Sendable {
     }
 
     public func requirements() throws -> OperatingPlan {
-        guard try old.ordinal() + old.days == new.ordinal(), old.scope == new.scope, old.revision != new.revision,
+        // Balances and flows need adjoining periods. Rates can come from observations years apart.
+        let gap = try new.ordinal() - old.ordinal() - old.days
+        var mayLeaveGap = false
+        if case .rateMix = method { mayLeaveGap = true }
+        guard gap == 0 || gap > 0 && mayLeaveGap, old.scope == new.scope, old.revision != new.revision,
               currency.utf8.prefix(4).count == 3, currency.utf8.allSatisfy({ (65...90).contains($0) })
         else { throw AnalysisError.incompatibleBasis }
         let spec = try method.specification()
