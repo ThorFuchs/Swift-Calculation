@@ -19,7 +19,7 @@ private func rates(_ baseline: String? = "4500") -> CalculationSnapshot {
     ])
 }
 
-private func expectFailure(_ stage: ToolFailure.Stage, _ code: String, _ body: () throws -> Void) {
+func expectFailure(_ stage: ToolFailure.Stage, _ code: String, _ body: () throws -> Void) {
     do {
         try body()
         Issue.record("Expected \(stage) failure \(code)")
@@ -88,7 +88,7 @@ private func expectFailure(_ stage: ToolFailure.Stage, _ code: String, _ body: (
 @Test func strictBytesAndShape() throws {
     let prefix = #"{"version":1,"tool":"root","arguments":"#
     let valid = #"{"radicand":{"ref":"rates@1","column":"bp","row":"A"},"degree":2}"#
-    for (text, code) in [
+    let cases: [(String, String)] = [
         (#"{"version":1,"\u0076ersion":1}"#, "duplicateKey"),
         (prefix + #"{"degree":1,"degr\u0065e":2}}"#, "duplicateKey"),
         (prefix + #"{"radicand":{"ref":"x","ref":"y"}}}"#, "duplicateKey"),
@@ -103,7 +103,8 @@ private func expectFailure(_ stage: ToolFailure.Stage, _ code: String, _ body: (
         (prefix + #"{"radicand":{"ref":"x","column":"cash","row":"A"},"degree":2e0}}"#, "invalidRequest"),
         (String(repeating: "[", count: 25), "nestingLimit"),
         ("[" + Array(repeating: "1", count: 65).joined(separator: ",") + "]", "vectorSize")
-    ] {
+    ]
+    for (text, code) in cases {
         expectFailure(.decode, code) { _ = try ToolRequest.decode(text.utf8) }
     }
     let limit = comparison + String(repeating: " ", count: 65_536 - comparison.utf8.count)
